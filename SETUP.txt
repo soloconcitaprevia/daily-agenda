@@ -1,0 +1,75 @@
+DAILY AGENDA SCRIPT - SETUP
+===========================
+
+What is in this folder
+----------------------
+- DailyAgenda.gs : the whole script, one code file
+- SETUP.txt      : this file
+
+Install (about 5 minutes)
+-------------------------
+1. Go to script.google.com and create a new project (or open the project
+   that sends your daily agenda).
+2. Open the code file, select all, delete it.
+3. Open DailyAgenda.gs, copy everything, paste it in. Save.
+4. Enable the Google Tasks service: left sidebar > Services > add
+   "Google Tasks API". Nothing else needs enabling - the Gmail and
+   Calendar calls use the built-in services.
+
+Weather key
+-----------
+The AEMET key is not stored in the code. Put it in Project Settings:
+1. Project Settings (gear icon, left sidebar).
+2. Scroll to "Script Properties" > Add script property.
+3. Name:  AEMET_API_KEY
+4. Value: your AEMET OpenData key.
+5. Save.
+Pasting the key between the quotes of AEMET_API_KEY: "" near the top of the
+code also works, but Script Properties keeps it out of the file.
+If the key is missing, the agenda says "Weather check unavailable" instead
+of breaking - everything else still sends.
+
+Settings you may want to change
+-------------------------------
+All of them are in the CONFIG block at the top of the script.
+- RECIPIENT_EMAIL: leave empty to send to the account running the script.
+- DAILY_TRIGGER_HOUR: hour of the morning email, default 6.
+- AEMET_AREA: your province's AEMET area code. 77 is the Comunitat
+  Valenciana. The code is the one in the avisos_cap endpoint, listed in the
+  AEMET OpenData docs.
+- ALLOWED_CALENDARS: empty means your primary calendar only. Add words to
+  include others, e.g. ["Holidays", "Work"].
+- ENABLE_GMAIL_DIGEST, MAX_GMAIL_ITEMS, GMAIL_SEARCH_WINDOW: the unread
+  email section. The self-sent "Tasks" section is never capped.
+- DRY_RUN: true builds a Gmail draft instead of sending.
+
+Turn the daily email on
+-----------------------
+Run createDailyTrigger once (Run button). It removes any old agenda trigger
+first, so you will not get the email twice. It fires at DAILY_TRIGGER_HOUR.
+
+Test it safely before the first real send
+-----------------------------------------
+1. Set DRY_RUN: true near the top of the code and save.
+2. Run sendTodayAgenda.
+3. Nothing is sent. Instead a ready-made draft appears in Gmail Drafts with
+   the printable PDF attached - open it and check the layout on your phone
+   and on a computer. Deleting the draft is enough; nothing was emailed.
+4. Set DRY_RUN back to false, save, and run sendTodayAgenda once for real,
+   or just wait for the trigger.
+
+Other entry points
+------------------
+- sendTodayAgenda / sendTomorrowAgenda: build and send for today or tomorrow.
+- sendAgendaForSelectedDate: prompts for a date (DD/MM/YYYY).
+- checkAemetAlerts: the standalone weather check, for its own trigger if you
+  want one. It does not re-send while nothing has changed.
+
+Notes
+-----
+- Nothing new to authorize beyond Gmail, Calendar, Tasks and external
+  requests, which the first run will ask for.
+- The PDF is made in memory by Google's HTML converter, so no file is
+  created in Drive.
+- A normal day fits one A4 page; a day with many weather warnings flows onto
+  extra pages without cutting anything off.
